@@ -1,0 +1,55 @@
+{
+  "name": "dsh-font-color",
+  "version": "0.1.0",
+  "description": "一个可以自定义会话文字颜色的插件。A plugin for customizing conversation text colors.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "assets",
+    "screenshots.json"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "dsh",
+    "theme",
+    "color"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1010231693/dsh-font-color.git"
+  },
+  "homepage": "https://github.com/1010231693/dsh-font-color#readme",
+  "bugs": {
+    "url": "https://github.com/1010231693/dsh-font-color/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  }
+}
