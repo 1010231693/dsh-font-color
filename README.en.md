@@ -43,3 +43,9 @@ Open **Settings → General**, find **Appearance · Custom colors**:
 #### v0.1.0
 
 - Initial release: preset schemes, 6 color items (light/dark pairs), background opacity, live preview, local persistence.
+
+## License
+
+Released under the [MIT](LICENSE) license.
+
+Copyright (c) 2026 1010231693

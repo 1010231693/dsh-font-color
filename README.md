@@ -43,3 +43,9 @@ dsh plugin --profile web add dsh-font-color
 #### v0.1.0
 
 - 首次发布：预设方案、6 项颜色自定义（浅 / 深双值）、背景透明度、实时预览、本地持久化。
+
+## 开源协议
+
+本项目基于 [MIT](LICENSE) 协议开源。
+
+Copyright (c) 2026 1010231693
