@@ -68,8 +68,8 @@ window.__ModuleLoader__.load({
     };
 
     const PANEL_CSS = [
-      /* margin-top 对齐 DSH 原生设置项与上方分割线的间距（实测原生 27px，原为 5px） */
-      '.ct-root{display:flex;flex-direction:column;gap:14px;margin-top:22px}',
+      /* margin-top 对齐 DSH 原生设置项与上方分割线的间距（实测原生标题间距 22–23px，面板原本仅约 4px） */
+      '.ct-root{display:flex;flex-direction:column;gap:14px;margin-top:18px}',
       '.ct-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}',
       '.ct-head h3{margin:0;font-size:15px;font-weight:600;color:var(--dsw-alias-label-primary)}',
       '.ct-actions{display:flex;gap:8px;flex:none;align-items:center}',
