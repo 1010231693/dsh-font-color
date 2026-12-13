@@ -110,7 +110,7 @@ window.__ModuleLoader__.load({
       '.ct-chip-half{display:flex;flex:1;height:16px;border-radius:4px;overflow:hidden;border:1px solid var(--dsw-alias-border-l1)}',
       '.ct-chip-half i{flex:1;border:none}',
       '.ct-split{display:flex;gap:16px;align-items:flex-start}',
-      '.ct-left{width:267px;flex:none;display:flex;flex-direction:column;gap:8px}',
+      '.ct-left{width:247px;flex:none;display:flex;flex-direction:column;gap:8px}',
       '.ct-ctl{display:flex;align-items:center;gap:9px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);padding:8px 11px}',
       '.ct-ctl-label{flex:1;font-size:13px;color:var(--dsw-alias-label-primary);min-width:0}',
       '.ct-ctl input[type=color]{width:34px;height:26px;flex:none;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;padding:0;background:none;cursor:pointer}',
@@ -120,11 +120,11 @@ window.__ModuleLoader__.load({
       '.ct-range{flex:1;accent-color:var(--dsw-alias-state-business-primary);min-width:0}',
       '.ct-alpha-val{font-size:12px;color:var(--dsw-alias-label-secondary);width:40px;text-align:right;font-variant-numeric:tabular-nums;flex:none}',
       '.ct-right{flex:1;min-width:0}',
-      '.ct-pv-window{border:1px solid var(--dsw-alias-border-l2);border-radius:12px;overflow:hidden}',
+      '.ct-pv-window{border:1px solid var(--dsw-alias-border-l2);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:0}',
       '.ct-pv-titlebar{display:flex;align-items:center;gap:7px;padding:7px 11px;background:var(--dsw-alias-bg-layer-2);border-bottom:1px solid var(--dsw-alias-border-l1)}',
       '.ct-pv-titlebar i{width:9px;height:9px;border-radius:50%;background:var(--dsw-alias-border-l3)}',
       '.ct-pv-titlebar span{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-left:3px}',
-      '.ct-pv-conv{padding:16px 14px;min-height:300px;display:flex;flex-direction:column;gap:12px}',
+      '.ct-pv-conv{padding:16px 14px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px}',
       '.ct-pv-user{align-self:flex-end;max-width:75%;font-size:12.5px;line-height:1.6;padding:8px 12px;border-radius:13px 13px 4px 13px}',
       '.ct-pv-toolrow{display:flex;align-items:center;gap:7px;font-size:12px;flex-wrap:wrap}',
       '.ct-dot{width:3px;height:3px;border-radius:50%;opacity:.7;flex:none}',
@@ -277,6 +277,19 @@ window.__ModuleLoader__.load({
       const dup = Object.keys(PRESETS).some((k) => sameAs(PRESETS[k], PRESETS[k].alpha)) ||
         state.userPresets.some((p) => sameAs(p.colors, p.alpha));
 
+      /* 左右栏等高：右预览窗高度跟随左栏实际高度（内容换行差异无法靠宽度消除，显式对齐） */
+      const leftRef = React.useRef(null);
+      const winRef = React.useRef(null);
+      React.useEffect(() => {
+        const left = leftRef.current, win = winRef.current;
+        if (!left || !win) return undefined;
+        const apply = () => { win.style.height = window.innerWidth < 900 ? '' : left.offsetHeight + 'px'; };
+        apply();
+        const ro = new ResizeObserver(apply);
+        ro.observe(left);
+        return () => ro.disconnect();
+      }, []);
+
       /* 取色器/滑杆拖动节流：首事件立即生效，之后每 120ms 合并一次尾随提交。
          否则拖动期间每个 input 事件都全量 commit（重渲染+主题覆盖+落盘），主线程打满即卡顿。 */
       const pendRef = React.useRef({});
@@ -354,7 +367,7 @@ window.__ModuleLoader__.load({
         ),
 
         h('div', { className: 'ct-split' },
-          h('div', { className: 'ct-left' }, controlRows,
+          h('div', { className: 'ct-left', ref: leftRef }, controlRows,
             h('div', { className: 'ct-ctl' },
               h('span', { className: 'ct-ctl-label' }, t('opacity')),
               h('input', { className: 'ct-range', type: 'range', min: 20, max: 100, value: state.alpha, onChange: (e) => { const v = parseInt(e.target.value, 10); throttled('alpha', () => { props.setAlpha(v); }); } }),
@@ -371,7 +384,7 @@ window.__ModuleLoader__.load({
             ),
           ),
           h('div', { className: 'ct-right' },
-            h('div', { className: 'ct-pv-window' },
+            h('div', { className: 'ct-pv-window', ref: winRef },
               h('div', { className: 'ct-pv-titlebar' }, h('i'), h('i'), h('i'), h('span', null, t('preview'))),
               h('div', { className: 'ct-pv-conv', style: { background: pv.bg } },
                 h('div', { className: 'ct-pv-user', style: { background: pv.bubble, color: pv.body } }, t('pvUser')),

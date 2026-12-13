@@ -40,6 +40,10 @@ Open **Settings → General**, find **Appearance · Custom colors**:
 
 ## Changelog
 
+#### v0.2.2
+
+- You can now save custom presets.
+
 #### v0.1.0
 
 - Initial release: preset schemes, 6 color items (light/dark pairs), background opacity, live preview, local persistence.
