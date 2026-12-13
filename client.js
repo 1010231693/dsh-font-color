@@ -48,6 +48,7 @@ window.__ModuleLoader__.load({
       pvHeading: 'Analysis', pvBodyPre: 'Mostly fine, but ', pvLink: '2 spots', pvBodyPost: ' can improve:',
       pvBold: 'The dependency array', pvBoldRest: ' is empty; the effect runs only once.', pvAsk: 'Want me to fix it?',
       colorWord: 'Scheme ', presetName: 'Preset name', save: 'Save', deletePreset: 'Delete preset',
+      saveSame: 'Identical to an existing preset',
       confirmPre: 'Delete "', confirmPost: '"?', confirmSub: 'This user preset will be removed from the preset schemes. This cannot be undone.',
       cancel: 'Cancel', confirm: 'Confirm',
     };
@@ -63,6 +64,7 @@ window.__ModuleLoader__.load({
       pvHeading: '分析结果', pvBodyPre: '整体没有问题，但有 ', pvLink: '2 处', pvBodyPost: ' 可以优化：',
       pvBold: '依赖数组', pvBoldRest: ' 为空，effect 只会执行一次。', pvAsk: '需要我直接改吗？',
       colorWord: '配色', presetName: '预设名称', save: '保存', deletePreset: '删除预设',
+      saveSame: '与现有预设完全相同',
       confirmPre: '确定删除「', confirmPost: '」吗？', confirmSub: '该用户预设将从预设方案中移除，不可恢复。',
       cancel: '取消', confirm: '确定',
     };
@@ -94,6 +96,7 @@ window.__ModuleLoader__.load({
       '.ct-savename:focus{outline:none;border-color:var(--dsw-alias-state-business-primary)}',
       '.ct-savebtn{flex:none;font-size:12px;font-weight:600;border-radius:8px;padding:7px 16px;border:none;background:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-bg-base);cursor:pointer}',
       '.ct-savebtn:hover{filter:brightness(1.1)}',
+      '.ct-savebtn:disabled{opacity:.45;cursor:default;filter:none}',
       '.ct-cf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}',
       '.ct-cf-card{width:300px;max-width:100%;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:16px;box-shadow:0 16px 44px rgba(0,0,0,.45)}',
       '.ct-cf-title{font-size:14px;font-weight:600;color:var(--dsw-alias-label-primary);margin-bottom:6px}',
@@ -264,6 +267,33 @@ window.__ModuleLoader__.load({
       })));
       const pending = pendingDel ? (views.find((v) => v.key === pendingDel) || null) : null;
 
+      /* 保存按钮禁用：当前（颜色+透明度）与某个预设完全相同 → 防重复添加 */
+      const curUp = {};
+      for (const it of ITEMS) curUp[it.key] = { light: colors[it.key].light.toUpperCase(), dark: colors[it.key].dark.toUpperCase() };
+      const sameAs = (pc, pa) => pa === state.alpha && ITEMS.every((it) => {
+        const c = pc[it.key];
+        return c.light.toUpperCase() === curUp[it.key].light && c.dark.toUpperCase() === curUp[it.key].dark;
+      });
+      const dup = Object.keys(PRESETS).some((k) => sameAs(PRESETS[k], PRESETS[k].alpha)) ||
+        state.userPresets.some((p) => sameAs(p.colors, p.alpha));
+
+      /* 取色器/滑杆拖动节流：首事件立即生效，之后每 120ms 合并一次尾随提交。
+         否则拖动期间每个 input 事件都全量 commit（重渲染+主题覆盖+落盘），主线程打满即卡顿。 */
+      const pendRef = React.useRef({});
+      const timRef = React.useRef({});
+      React.useEffect(() => () => { Object.keys(timRef.current).forEach((k) => clearTimeout(timRef.current[k])); }, []);
+      function throttled(key, run) {
+        pendRef.current[key] = run;
+        if (timRef.current[key]) return;
+        run();
+        timRef.current[key] = setTimeout(() => {
+          timRef.current[key] = 0;
+          const f = pendRef.current[key];
+          pendRef.current[key] = null;
+          if (f) f();
+        }, 120);
+      }
+
       const presetRow = h('div', { className: 'ct-presets' },
         views.map((v) => {
           const on = state.preset === v.key;
@@ -297,7 +327,7 @@ window.__ModuleLoader__.load({
         h('span', { className: 'ct-ctl-label' }, t(it.labelKey)),
         h('input', {
           type: 'color', value: colors[it.key][pal],
-          onChange: (e) => { props.setColor(it.key, pal, e.target.value); },
+          onChange: (e) => { const v = e.target.value; throttled('c:' + it.key, () => { props.setColor(it.key, pal, v); }); },
         }),
         h(HexInput, { value: colors[it.key][pal], label: t(it.labelKey), onCommit: (v) => { props.setColor(it.key, pal, v); } }),
       ));
@@ -327,7 +357,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ct-left' }, controlRows,
             h('div', { className: 'ct-ctl' },
               h('span', { className: 'ct-ctl-label' }, t('opacity')),
-              h('input', { className: 'ct-range', type: 'range', min: 20, max: 100, value: state.alpha, onChange: (e) => { props.setAlpha(parseInt(e.target.value, 10)); } }),
+              h('input', { className: 'ct-range', type: 'range', min: 20, max: 100, value: state.alpha, onChange: (e) => { const v = parseInt(e.target.value, 10); throttled('alpha', () => { props.setAlpha(v); }); } }),
               h('span', { className: 'ct-alpha-val' }, state.alpha + '%'),
             ),
             h('div', { className: 'ct-saverow' },
@@ -337,7 +367,7 @@ window.__ModuleLoader__.load({
                 onChange: (e) => { setDraft(e.target.value); },
                 onKeyDown: (e) => { if (e.key === 'Enter') doSave(); },
               }),
-              h('button', { type: 'button', className: 'ct-savebtn', onClick: doSave }, t('save')),
+              h('button', { type: 'button', className: 'ct-savebtn', disabled: dup, title: dup ? t('saveSame') : undefined, onClick: doSave }, t('save')),
             ),
           ),
           h('div', { className: 'ct-right' },

@@ -1,6 +1,6 @@
 {
   "name": "dsh-font-color",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "一个可以自定义会话文字颜色的插件。A plugin for customizing conversation text colors.",
   "type": "module",
   "main": "index.js",
