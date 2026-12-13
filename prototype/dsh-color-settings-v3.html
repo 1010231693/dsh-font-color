@@ -76,7 +76,8 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .preset{position:relative;flex:none;width:150px;text-align:left;background:var(--p-layer2);border:1px solid var(--p-border);border-radius:var(--r-sm);padding:10px 12px;cursor:pointer;transition:border-color .12s}
 .preset:hover{border-color:var(--p-border2)}
 .preset.on{border-color:var(--p-accent);box-shadow:0 0 0 1px var(--p-accent)}
-.preset .p-name{font-size:12.5px;font-weight:600;color:var(--p-text);display:flex;align-items:center;justify-content:space-between;gap:6px;padding-right:16px}
+.preset .p-name{font-size:12.5px;font-weight:600;color:var(--p-text);display:flex;align-items:center;gap:6px;padding-right:26px}
+[data-variant="c"] .p-name{padding-right:40px}
 .preset .p-name .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .preset .p-name .ck{color:var(--p-accent);font-size:11px;visibility:hidden;flex:none}
 .preset.on .p-name .ck{visibility:visible}
@@ -87,16 +88,16 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .preset .p-strip i.half::after{content:"";position:absolute;inset:0 0 0 50%}
 
 /* 删除按钮 · 方案 A：右上角圆形 × */
-body[data-variant="a"] .del-a{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;border:1px solid var(--p-border2);background:var(--p-layer);color:var(--p-text3);font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
-body[data-variant="a"] .del-a:hover{border-color:var(--p-danger);color:var(--p-danger)}
+[data-variant="a"] .del-a{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;border:1px solid var(--p-border2);background:var(--p-layer);color:var(--p-text3);font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+[data-variant="a"] .del-a:hover{border-color:var(--p-danger);color:var(--p-danger)}
 /* 删除按钮 · 方案 B：悬停显现的垃圾桶图标 */
-body[data-variant="b"] .del-b{position:absolute;top:7px;right:7px;padding:2px;color:var(--p-text3);opacity:.4;display:flex;transition:opacity .12s}
-body[data-variant="b"] .preset:hover .del-b,
-body[data-variant="b"] .del-b:focus-visible{opacity:1}
-body[data-variant="b"] .del-b:hover{color:var(--p-danger)}
+[data-variant="b"] .del-b{position:absolute;top:7px;right:7px;padding:2px;color:var(--p-text3);opacity:.4;display:flex;transition:opacity .12s}
+[data-variant="b"] .preset:hover .del-b,
+[data-variant="b"] .del-b:focus-visible{opacity:1}
+[data-variant="b"] .del-b:hover{color:var(--p-danger)}
 /* 删除按钮 · 方案 C：右上角文字胶囊 */
-body[data-variant="c"] .del-c{position:absolute;top:6px;right:6px;font-size:10.5px;border:1px solid var(--p-border2);border-radius:999px;padding:1px 8px;color:var(--p-text3);background:var(--p-layer);line-height:15px}
-body[data-variant="c"] .del-c:hover{border-color:var(--p-danger);color:var(--p-danger)}
+[data-variant="c"] .del-c{position:absolute;top:6px;right:6px;font-size:10.5px;border:1px solid var(--p-border2);border-radius:999px;padding:1px 8px;color:var(--p-text3);background:var(--p-layer);line-height:15px}
+[data-variant="c"] .del-c:hover{border-color:var(--p-danger);color:var(--p-danger)}
 
 /* ── 方案 A：保存行（红框位：输入框 + 实心按钮并排） ── */
 .sv-a{display:flex;gap:8px;margin-top:2px}
