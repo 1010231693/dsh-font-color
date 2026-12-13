@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN" data-palette="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH「自定义颜色」设置面板 · v2（B+C 合并版）</title>
+<style>
+:root{
+  --p-bg:#151517; --p-side:#1B1B1C; --p-layer:#232324; --p-layer2:#2C2C2E;
+  --p-border:rgba(255,255,255,.08); --p-border2:rgba(255,255,255,.16);
+  --p-text:#F9FAFB; --p-text2:#CFD3D6; --p-text3:#ADB2B8; --p-cap:#81858C;
+  --p-accent:#7AAAFF; --p-hover:rgba(255,255,255,.08); --p-hover2:rgba(255,255,255,.14);
+  --p-shadow:0 18px 50px rgba(0,0,0,.5);
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+}
+[data-palette="light"]{
+  --p-bg:#FFFFFF; --p-side:#F9FAFB; --p-layer:#FFFFFF; --p-layer2:#F9FAFB;
+  --p-border:rgba(0,0,0,.07); --p-border2:rgba(0,0,0,.14);
+  --p-text:#0F1115; --p-text2:#61666B; --p-text3:#81858C; --p-cap:#ADB2B8;
+  --p-accent:#4176E6; --p-hover:rgba(0,0,0,.05); --p-hover2:rgba(0,0,0,.09);
+  --p-shadow:0 18px 50px rgba(15,17,21,.16);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Helvetica Neue',Helvetica,Arial,sans-serif;
+  background:#0B0B0D;color:var(--p-text);
+  background-image:radial-gradient(1200px 600px at 70% -10%, rgba(122,170,255,.07), transparent 60%);
+  min-height:100vh;padding:28px 20px 90px;
+}
+[data-palette="light"] body{background:#E9EAEE;background-image:radial-gradient(1200px 600px at 70% -10%, rgba(65,118,230,.08), transparent 60%)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--p-accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.intro{max-width:1080px;margin:0 auto 22px;color:var(--p-text2)}
+.intro h1{font-size:20px;font-weight:600;color:var(--p-text);margin:0 0 8px}
+.intro p{font-size:13px;line-height:1.7;margin:4px 0}
+.intro code{background:var(--p-layer);border:1px solid var(--p-border);padding:1px 6px;border-radius:6px;font-size:12px}
+.intro .tag{display:inline-block;font-size:11px;color:var(--p-accent);border:1px solid var(--p-accent);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+
+.shell{max-width:1080px;margin:0 auto;background:var(--p-bg);border:1px solid var(--p-border2);border-radius:var(--r-lg);box-shadow:var(--p-shadow);overflow:hidden;display:flex;flex-direction:column;min-height:680px}
+.dt-titlebar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--p-border);background:var(--p-side)}
+.dt-titlebar .dt-title{font-size:13px;font-weight:600;color:var(--p-text)}
+.dt-titlebar .dt-dots{margin-left:auto;display:flex;gap:8px}
+.dt-titlebar .dt-dots i{width:11px;height:11px;border-radius:50%;background:var(--p-border2);display:block}
+.dt-body{display:flex;flex:1;min-height:0}
+.dt-side{width:200px;flex:none;border-right:1px solid var(--p-border);background:var(--p-side);padding:12px 10px}
+.dt-search{width:100%;background:var(--p-layer);border:1px solid var(--p-border);color:var(--p-text3);font-size:12px;border-radius:var(--r-sm);padding:7px 10px;margin-bottom:12px}
+.dt-nav{display:flex;flex-direction:column;gap:2px}
+.dt-navitem{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--p-text2);padding:7px 10px;border-radius:var(--r-sm);text-align:left;width:100%}
+.dt-navitem:hover{background:var(--p-hover)}
+.dt-navitem.active{background:var(--p-hover2);color:var(--p-text);font-weight:600}
+.dt-navitem .new{margin-left:auto;font-size:10px;color:var(--p-accent);border:1px solid var(--p-accent);border-radius:999px;padding:0 6px;line-height:15px}
+.dt-main{flex:1;min-width:0;padding:22px 26px;overflow:auto}
+
+.sechead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.sechead h2{font-size:17px;font-weight:600;margin:0 0 4px;color:var(--p-text)}
+.sechead p{font-size:12.5px;color:var(--p-text3);margin:0;line-height:1.6}
+.head-actions{display:flex;gap:8px;flex:none}
+.head-actions button{font-size:12px;border:1px solid var(--p-border2);border-radius:var(--r-sm);padding:6px 12px;color:var(--p-text2)}
+.head-actions button:hover{background:var(--p-hover)}
+
+.grp{background:var(--p-layer);border:1px solid var(--p-border);border-radius:var(--r-md);margin-bottom:16px;overflow:hidden}
+.grp-title{font-size:12px;font-weight:600;color:var(--p-text3);padding:10px 16px;border-bottom:1px solid var(--p-border);background:var(--p-layer2);display:flex;align-items:center;justify-content:space-between}
+.grp-title .hint{font-weight:400;font-size:11px;color:var(--p-cap)}
+
+/* 预设行（横向） */
+.preset-row{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px}
+.preset{flex:none;width:150px;text-align:left;background:var(--p-layer2);border:1px solid var(--p-border);border-radius:var(--r-sm);padding:10px 12px;transition:border-color .12s}
+.preset:hover{border-color:var(--p-border2)}
+.preset.on{border-color:var(--p-accent);box-shadow:0 0 0 1px var(--p-accent)}
+.preset .p-name{font-size:12.5px;font-weight:600;color:var(--p-text);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.preset .p-name .ck{color:var(--p-accent);font-size:11px;visibility:hidden}
+.preset.on .p-name .ck{visibility:visible}
+.preset .p-strip{display:flex;gap:3px;margin-top:8px}
+.preset .p-strip i{height:18px;flex:1;border-radius:4px;border:1px solid var(--p-border)}
+.preset .p-strip i.half{position:relative;overflow:hidden}
+.preset .p-strip i.half::before{content:"";position:absolute;inset:0 50% 0 0}
+.preset .p-strip i.half::after{content:"";position:absolute;inset:0 0 0 50%}
+
+/* 分屏 */
+.split{display:flex;gap:18px;align-items:stretch}
+.left{width:330px;flex:none;display:flex;flex-direction:column;gap:9px}
+.editnote{font-size:12px;color:var(--p-text3);background:var(--p-layer);border:1px solid var(--p-border);border-radius:var(--r-sm);padding:8px 10px;line-height:1.6}
+.editnote b{color:var(--p-accent)}
+.ctl{display:flex;align-items:center;gap:10px;background:var(--p-layer);border:1px solid var(--p-border);border-radius:var(--r-sm);padding:9px 12px}
+.ctl-label{flex:1;font-size:13px;color:var(--p-text);min-width:0}
+.ctl input[type=color]{width:36px;height:28px;flex:none;border:1px solid var(--p-border2);border-radius:6px;padding:0;background:none;cursor:pointer}
+.ctl .hex{width:82px;flex:none;background:var(--p-layer2);border:1px solid var(--p-border);color:var(--p-text);font-size:12px;border-radius:6px;padding:6px 8px;font-family:'SF Mono','JetBrains Mono',Consolas,'Liberation Mono',Menlo,monospace}
+.ctl .hex:focus{outline:none;border-color:var(--p-accent)}
+.ctl .hex.bad{border-color:#DC2626}
+input[type=range]{flex:1;accent-color:var(--p-accent);min-width:0}
+.rangeval{font-size:12px;color:var(--p-text2);width:42px;text-align:right;font-variant-numeric:tabular-nums;flex:none}
+
+.right{flex:1;min-width:0}
+.pv-window{border:1px solid var(--p-border2);border-radius:var(--r-md);overflow:hidden;background:repeating-conic-gradient(var(--p-layer2) 0% 25%, var(--p-layer) 0% 50%) 0 0/16px 16px}
+.pv-titlebar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--p-side);border-bottom:1px solid var(--p-border)}
+.pv-titlebar i{width:10px;height:10px;border-radius:50%;background:var(--p-border2)}
+.pv-titlebar span{font-size:11.5px;color:var(--p-text3);margin-left:4px}
+.pv-conv{padding:18px 16px;min-height:430px;background:var(--pv-bg,#000);display:flex;flex-direction:column;gap:14px}
+.pv-user{align-self:flex-end;max-width:75%;background:var(--pv-bubble,#EDF3FE);color:var(--pv-body,#0F1115);font-size:13px;line-height:1.6;padding:9px 13px;border-radius:14px 14px 4px 14px}
+.pv-toolrow{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--pv-toollabel,#ADB2B8);flex-wrap:wrap}
+.pv-toolrow .dot{width:3px;height:3px;border-radius:50%;background:var(--pv-toollabel,#ADB2B8);opacity:.7}
+.pv-toolrow .sum{color:var(--pv-tooldetail,#61666B)}
+.pv-iocard{margin:6px 0 0 14px;border:1px solid var(--pv-cardline,rgba(0,0,0,.08));border-radius:var(--r-sm);background:var(--pv-card,#F9FAFB);padding:10px 12px;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:12px}
+.pv-iocard .lbl{color:var(--pv-toollabel,#ADB2B8);font-size:11px}
+.pv-iocard .txt{color:var(--pv-tooldetail,#61666B);white-space:pre-wrap;word-break:break-word;font-family:'SF Mono',Consolas,'Liberation Mono',Menlo,monospace;font-size:11.5px;line-height:1.6}
+.pv-md{font-size:13.5px;line-height:1.7;color:var(--pv-body,#0F1115)}
+.pv-md h2{font-size:17px;font-weight:700;color:var(--pv-heading,#0F1115);margin:2px 0 8px}
+.pv-md p{margin:0 0 8px}
+.pv-md a{color:var(--pv-link,#4176E6);text-decoration:underline;text-underline-offset:3px}
+.pv-md strong{font-weight:600;color:var(--pv-bold,#0F1115)}
+.pv-md code{background:var(--pv-card,#F9FAFB);border:1px solid var(--pv-cardline,rgba(0,0,0,.08));border-radius:5px;padding:1px 5px;font-size:12px;font-family:'SF Mono',Consolas,monospace}
+.pv-md ul{margin:0 0 8px;padding-left:20px}
+.pv-md li{margin:3px 0}
+
+.payload{margin-top:16px;border:1px dashed var(--p-border2);border-radius:var(--r-md);background:var(--p-layer)}
+.payload summary{cursor:pointer;font-size:12.5px;color:var(--p-text2);padding:10px 14px;list-style:none}
+.payload summary::-webkit-details-marker{display:none}
+.payload summary::before{content:"▸ ";color:var(--p-accent)}
+.payload[open] summary::before{content:"▾ "}
+.payload pre{margin:0;padding:0 14px 14px;font-size:11.5px;line-height:1.6;color:var(--p-text2);white-space:pre-wrap;word-break:break-all;font-family:'SF Mono',Consolas,'Liberation Mono',Menlo,monospace}
+
+#palbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:6px;background:#111318;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 8px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#palbar button{color:#EDEFF3;font-size:12.5px;border-radius:999px;padding:6px 14px;border:1px solid rgba(255,255,255,.3)}
+#palbar button:hover{background:rgba(255,255,255,.12)}
+#palbar .tip{color:#9AA0AA;font-size:11px;padding:0 8px}
+
+@media (max-width:900px){
+  .dt-side{display:none}
+  .split{flex-direction:column}
+  .left{width:100%}
+  .sechead{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <h1>DSH「自定义颜色」设置面板 · v2（B + C 合并版）</h1>
+  <p><span class="tag">PROTOTYPE</span>按你的三点要求重做：① C 的预设方案合并进 B、放在顶部；② 第一套预设 = 你截图里的配色；③ 色值改为可手动输入的输入框。<code>prototype/dsh-color-settings-v2.html</code></p>
+  <p>骨架仍抄自 DSH Desktop v0.2.2-rc.5 真实界面。throwaway 原型：状态在内存、不持久化。打开即为你截图的配色（深色）。</p>
+  <p>用法：顶部点预设整套应用；左侧色块或<b>右侧输入框</b>改单项（输入框支持手动键入 #RRGGBB）；🌓 切换浅色/深色分别检查两套值。手动改色后预设自动取消选中。</p>
+</header>
+
+<div class="shell">
+  <div class="dt-titlebar"><span class="dt-title">设置</span><span class="dt-dots"><i></i><i></i><i></i></span></div>
+  <div class="dt-body">
+    <aside class="dt-side">
+      <input class="dt-search" placeholder="搜索设置…" readonly>
+      <nav class="dt-nav">
+        <button class="dt-navitem">通用</button>
+        <button class="dt-navitem">模型</button>
+        <button class="dt-navitem">Agent Loop</button>
+        <button class="dt-navitem active">外观<span class="new">新</span></button>
+        <button class="dt-navitem">快捷键</button>
+        <button class="dt-navitem">插件</button>
+        <button class="dt-navitem">网页搜索</button>
+        <button class="dt-navitem">子代理</button>
+        <button class="dt-navitem">账户</button>
+      </nav>
+    </aside>
+    <main class="dt-main">
+      <div class="sechead">
+        <div>
+          <h2>外观 · 自定义颜色</h2>
+          <p>先选预设，再微调单项。每个颜色需浅色、深色两套值；改色实时呈现于右侧。</p>
+        </div>
+        <div class="head-actions">
+          <button id="pal-toggle">🌙 深色</button>
+          <button id="reset">恢复默认</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title"><span>预设方案</span><span class="hint">点一下整套应用（含浅/深两套）；手动改色后取消选中</span></div>
+        <div class="preset-row" id="presets"></div>
+      </div>
+
+      <div class="split">
+        <div class="left">
+          <div class="editnote">正在编辑 <b id="palname">深色</b> 值。<br>输入框可直接键入 #RRGGBB；色块打开取色器。</div>
+          <div id="ctls"></div>
+          <div class="ctl"><span class="ctl-label">会话背景不透明度</span><input type="range" id="alpha" min="20" max="100" value="100"><span class="rangeval" id="alpha-val">100%</span></div>
+        </div>
+        <div class="right">
+          <div class="pv-window">
+            <div class="pv-titlebar"><i></i><i></i><i></i><span>会话预览（实时）</span></div>
+            <div class="pv-conv" id="pv">
+              <div class="pv-user">帮我看看这个 PR 有没有问题</div>
+              <div>
+                <div class="pv-toolrow"><span>▾</span><span>工具调用</span><span class="dot"></span><span>read_file</span><span class="dot"></span><span class="sum">src/app.ts &nbsp;+12 −3</span></div>
+                <div class="pv-iocard">
+                  <span class="lbl">输入</span><span class="txt">read_file("src/app.ts")</span>
+                  <span class="lbl">输出</span><span class="txt">export function useAuth() {
+  const [user, setUser] = useState(null)
+  useEffect(() =&gt; { /* ... */ }, [])
+  return user
+}</span>
+                </div>
+              </div>
+              <div class="pv-md">
+                <h2>分析结果</h2>
+                <p>整体没有问题，但有 <a href="#" onclick="return false">2 处</a>可以优化：</p>
+                <ul>
+                  <li><strong>依赖数组</strong>为空，<code>useEffect</code> 只会执行一次，刷新后不会重新拉取。</li>
+                  <li>建议把 <code>setUser</code> 的清理逻辑放进同一个 effect。</li>
+                </ul>
+                <p>需要我直接改吗？</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details class="payload">
+        <summary>当前 payload（将写入 ctx.theme.overrideTokens）</summary>
+        <pre id="payload"></pre>
+      </details>
+    </main>
+  </div>
+</div>
+
+<div id="palbar">
+  <button id="pal-toggle2">🌙 深色</button>
+  <span class="tip">切换浅色 / 深色，检查另一套值</span>
+</div>
+
+<script>
+'use strict';
+var ITEMS=[
+  {key:'bgBase',    label:'会话背景色'},
+  {key:'toolLabel', label:'工具调用标签'},
+  {key:'toolDetail',label:'工具详情文字'},
+  {key:'heading',   label:'标题颜色'},
+  {key:'link',      label:'链接颜色'},
+  {key:'bold',      label:'加粗颜色'}
+];
+/* 第一套 = 用户截图配色（深色模式下所见） */
+var PRESETS={
+  mine:{name:'我的配色',alpha:100,bgBase:{light:'#000000',dark:'#000000'},toolLabel:{light:'#dd9eff',dark:'#dd9eff'},toolDetail:{light:'#c4c4c5',dark:'#c4c4c5'},heading:{light:'#ed5057',dark:'#ed5057'},link:{light:'#7AAAFF',dark:'#7AAAFF'},bold:{light:'#3ad70f',dark:'#3ad70f'}},
+  default:{name:'跟随默认',alpha:100,bgBase:{light:'#FFFFFF',dark:'#151517'},toolLabel:{light:'#ADB2B8',dark:'#81858C'},toolDetail:{light:'#61666B',dark:'#CFD3D6'},heading:{light:'#0F1115',dark:'#F9FAFB'},link:{light:'#4176E6',dark:'#7AAAFF'},bold:{light:'#0F1115',dark:'#F9FAFB'}},
+  ocean:{name:'深海',alpha:100,bgBase:{light:'#F0F7FA',dark:'#0B141C'},toolLabel:{light:'#8FA8B5',dark:'#5E7A88'},toolDetail:{light:'#4A6572',dark:'#9FB8C4'},heading:{light:'#0C1B24',dark:'#E6F3F7'},link:{light:'#0E7490',dark:'#22D3EE'},bold:{light:'#0C1B24',dark:'#E6F3F7'}},
+  warm:{name:'暖阳',alpha:100,bgBase:{light:'#FBF6EE',dark:'#1A140E'},toolLabel:{light:'#B3A289',dark:'#6E5F49'},toolDetail:{light:'#7A6A55',dark:'#C9B99F'},heading:{light:'#23180C',dark:'#F7EFE3'},link:{light:'#B45309',dark:'#FBBF24'},bold:{light:'#23180C',dark:'#F7EFE3'}},
+  forest:{name:'森林',alpha:100,bgBase:{light:'#F1F7F1',dark:'#0E1610'},toolLabel:{light:'#93AC98',dark:'#587A60'},toolDetail:{light:'#4F6B55',dark:'#A3C4AA'},heading:{light:'#0F1F14',dark:'#E8F5EA'},link:{light:'#15803D',dark:'#4ADE80'},bold:{light:'#0F1F14',dark:'#E8F5EA'}},
+  contrast:{name:'高对比',alpha:100,bgBase:{light:'#FFFFFF',dark:'#000000'},toolLabel:{light:'#666666',dark:'#AAAAAA'},toolDetail:{light:'#333333',dark:'#DDDDDD'},heading:{light:'#000000',dark:'#FFFFFF'},link:{light:'#1D4ED8',dark:'#7DD3FC'},bold:{light:'#000000',dark:'#FFFFFF'}},
+  violet:{name:'紫罗兰',alpha:100,bgBase:{light:'#F7F5FC',dark:'#14101F'},toolLabel:{light:'#A79CC4',dark:'#5E5380'},toolDetail:{light:'#5F5480',dark:'#B4A9D6'},heading:{light:'#1A1330',dark:'#F1EDFA'},link:{light:'#6D28D9',dark:'#A78BFA'},bold:{light:'#1A1330',dark:'#F1EDFA'}}
+};
+var state={palette:'dark',alpha:100,preset:'mine',edit:JSON.parse(JSON.stringify(PRESETS.mine))};
+
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function hex2rgba(hex,a){var n=hex.replace('#','');if(n.length===3)n=n[0]+n[0]+n[1]+n[1]+n[2]+n[2];var r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16);return a>=100?hex:'rgba('+r+', '+g+', '+b+', '+(a/100).toFixed(2)+')'}
+function isHex(v){return /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim())}
+function normHex(v){v=v.trim();if(v[0]!=='#')v='#'+v;if(v.length===4)v='#'+v[1]+v[1]+v[2]+v[2];return v.toUpperCase()}
+
+function buildPresets(){
+  var host=$('#presets');host.innerHTML='';
+  Object.keys(PRESETS).forEach(function(key){
+    var p=PRESETS[key];
+    var b=document.createElement('button');b.className='preset';b.setAttribute('data-preset',key);
+    b.innerHTML='<div class="p-name">'+p.name+'<span class="ck">✓</span></div>'+
+      '<div class="p-strip">'+
+      '<i class="half" style="background:'+p.bgBase.light+'"></i>'+
+      '<i style="background:'+p.heading.light+'"></i>'+
+      '<i style="background:'+p.link.light+'"></i>'+
+      '<i style="background:'+p.bold.light+'"></i>'+
+      '</div>';
+    host.appendChild(b);
+  });
+}
+function buildCtls(){
+  var host=$('#ctls');host.innerHTML='';
+  ITEMS.forEach(function(it){
+    var d=document.createElement('div');d.className='ctl';
+    d.innerHTML='<span class="ctl-label">'+it.label+'</span>'+
+      '<input type="color" data-item="'+it.key+'" value="'+state.edit[it.key][state.palette]+'">'+
+      '<input type="text" class="hex" data-hex="'+it.key+'" value="'+state.edit[it.key][state.palette]+'" maxlength="7" spellcheck="false" aria-label="'+it.label+' 色值">';
+    host.appendChild(d);
+  });
+}
+function render(){
+  var pal=state.palette;
+  $$('#ctls input[type=color]').forEach(function(inp){inp.value=state.edit[inp.getAttribute('data-item')][pal]});
+  $$('#ctls .hex').forEach(function(inp){var k=inp.getAttribute('data-hex');inp.value=state.edit[k][pal];inp.classList.remove('bad')});
+  $('#palname').textContent=pal==='light'?'浅色':'深色';
+  $('#alpha').value=state.alpha;$('#alpha-val').textContent=state.alpha+'%';
+  $$('.preset').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-preset')===state.preset)});
+  var pv=$('#pv');
+  pv.style.setProperty('--pv-bg',hex2rgba(state.edit.bgBase[pal],state.alpha));
+  pv.style.setProperty('--pv-bubble',pal==='light'?'#EDF3FE':'#2C2C2E');
+  pv.style.setProperty('--pv-body',pal==='light'?'#0F1115':'#F9FAFB');
+  pv.style.setProperty('--pv-toollabel',state.edit.toolLabel[pal]);
+  pv.style.setProperty('--pv-tooldetail',state.edit.toolDetail[pal]);
+  pv.style.setProperty('--pv-card',pal==='light'?'#F9FAFB':'#1B1B1C');
+  pv.style.setProperty('--pv-cardline',pal==='light'?'rgba(0,0,0,.08)':'rgba(255,255,255,.1)');
+  pv.style.setProperty('--pv-heading',state.edit.heading[pal]);
+  pv.style.setProperty('--pv-link',state.edit.link[pal]);
+  pv.style.setProperty('--pv-bold',state.edit.bold[pal]);
+  var e=state.edit;
+  var payload={
+    '--dsw-alias-bg-base':{'light':hex2rgba(e.bgBase.light,state.alpha),'dark':hex2rgba(e.bgBase.dark,state.alpha)},
+    '--dsw-alias-label-caption':{'light':e.toolLabel.light,'dark':e.toolLabel.dark},
+    '--dsw-alias-label-secondary':{'light':e.toolDetail.light,'dark':e.toolDetail.dark},
+    '--dsw-alias-link':{'light':e.link.light,'dark':e.link.dark}
+  };
+  var txt=JSON.stringify(payload,null,2);
+  txt+='\n\n/* 标题/加粗无现成令牌，插件另注入 CSS：\n   h1–h6   { color: '+e.heading.light+'（浅）/ '+e.heading.dark+'（深） }\n   strong,b { color: '+e.bold.light+'（浅）/ '+e.bold.dark+'（深） } */';
+  $('#payload').textContent=txt;
+  $('#pal-toggle').textContent=pal==='dark'?'🌙 深色':'☀️ 浅色';
+  $('#pal-toggle2').textContent=pal==='dark'?'🌙 深色':'☀️ 浅色';
+}
+function applyPreset(key){
+  var p=PRESETS[key];state.preset=key;state.alpha=p.alpha;
+  ITEMS.forEach(function(it){state.edit[it.key]={light:p[it.key].light,dark:p[it.key].dark}});
+  render();
+}
+function setPalette(p){state.palette=p;document.documentElement.setAttribute('data-palette',p);render()}
+
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var pre=t.closest('.preset');
+  if(pre){applyPreset(pre.getAttribute('data-preset'));return}
+  if(t.id==='pal-toggle'||t.id==='pal-toggle2'){setPalette(state.palette==='dark'?'light':'dark');return}
+  if(t.id==='reset'){applyPreset('default');return}
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.type==='range'&&t.id==='alpha'){state.alpha=parseInt(t.value,10);state.preset='custom';render();return}
+  if(t.type==='color'){state.edit[t.getAttribute('data-item')][state.palette]=t.value;state.preset='custom';render();return}
+  if(t.classList&&t.classList.contains('hex')){
+    var k=t.getAttribute('data-hex');
+    if(isHex(t.value)){state.edit[k][state.palette]=normHex(t.value);t.classList.remove('bad');state.preset='custom';render()}
+    else{t.classList.add('bad')}
+    return;
+  }
+});
+document.addEventListener('focusout',function(e){
+  var t=e.target;
+  if(t.classList&&t.classList.contains('hex')){
+    var k=t.getAttribute('data-hex');
+    if(isHex(t.value)){t.value=normHex(t.value)}else{t.value=state.edit[k][state.palette];t.classList.remove('bad')}
+  }
+},true);
+
+buildPresets();buildCtls();render();
+</script>
+</body>
+</html>
