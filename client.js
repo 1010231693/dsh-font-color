@@ -494,14 +494,17 @@ window.__ModuleLoader__.load({
           const userPresets = current.userPresets.concat([{ id, name: nm, alpha: current.alpha, colors: cloneColors(current.colors) }]);
           commit({ colors: current.colors, alpha: current.alpha, preset: id, userPresets });
         }
+        /* 删除生效中的预设时，自动选中并应用第一个内置预设 */
+        const FIRST_PRESET = Object.keys(PRESETS)[0];
         function deletePreset(id) {
           const userPresets = current.userPresets.filter((p) => p.id !== id);
           if (userPresets.length === current.userPresets.length) return;
-          commit({
-            colors: current.colors, alpha: current.alpha,
-            preset: current.preset === id ? 'custom' : current.preset,
-            userPresets,
-          });
+          if (current.preset === id) {
+            const p = PRESETS[FIRST_PRESET];
+            commit({ colors: presetColors(p), alpha: p.alpha, preset: FIRST_PRESET, userPresets });
+          } else {
+            commit({ colors: current.colors, alpha: current.alpha, preset: current.preset, userPresets });
+          }
         }
 
         ctx.effect(() => () => {
