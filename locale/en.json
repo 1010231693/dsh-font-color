@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Custom interface colors",
-    "description": "Customizes the conversation background (with opacity), tool-call label and detail text, and answer heading, link, and bold colors. Offers preset schemes; each color keeps separate light and dark values. Changes apply live and persist across restarts.",
+    "description": "Customizes the conversation background (with opacity), tool-call label and detail text, and answer heading, link, and bold colors. Offers preset schemes; the current colors can also be saved as (and deleted from) user presets. Each color keeps separate light and dark values. Changes apply live and persist across restarts.",
     "detail": "docs/DETAIL.md"
   }
 }

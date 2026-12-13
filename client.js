@@ -48,6 +48,9 @@ window.__ModuleLoader__.load({
       pvUser: 'Review this PR for me', pvTool: 'Tool call', pvIn: 'IN', pvOut: 'OUT',
       pvHeading: 'Analysis', pvBodyPre: 'Mostly fine, but ', pvLink: '2 spots', pvBodyPost: ' can improve:',
       pvBold: 'The dependency array', pvBoldRest: ' is empty; the effect runs only once.', pvAsk: 'Want me to fix it?',
+      colorWord: 'Scheme ', presetName: 'Preset name', save: 'Save', deletePreset: 'Delete preset',
+      confirmPre: 'Delete "', confirmPost: '"?', confirmSub: 'This user preset will be removed from the preset schemes. This cannot be undone.',
+      cancel: 'Cancel', confirm: 'Confirm',
     };
     const ZH = {
       title: '外观 · 自定义颜色',
@@ -61,6 +64,9 @@ window.__ModuleLoader__.load({
       pvUser: '帮我看看这个 PR 有没有问题', pvTool: '工具调用', pvIn: '输入', pvOut: '输出',
       pvHeading: '分析结果', pvBodyPre: '整体没有问题，但有 ', pvLink: '2 处', pvBodyPost: ' 可以优化：',
       pvBold: '依赖数组', pvBoldRest: ' 为空，effect 只会执行一次。', pvAsk: '需要我直接改吗？',
+      colorWord: '配色', presetName: '预设名称', save: '保存', deletePreset: '删除预设',
+      confirmPre: '确定删除「', confirmPost: '」吗？', confirmSub: '该用户预设将从预设方案中移除，不可恢复。',
+      cancel: '取消', confirm: '确定',
     };
 
     const PANEL_CSS = [
@@ -78,10 +84,25 @@ window.__ModuleLoader__.load({
       '.ct-grp-title{font-size:11px;font-weight:600;color:var(--dsw-alias-label-tertiary);padding:8px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);display:flex;justify-content:space-between;gap:10px}',
       '.ct-grp-title .ct-hint{font-weight:400;color:var(--dsw-alias-label-caption)}',
       '.ct-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 14px}',
-      '.ct-preset{min-width:0;text-align:left;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);padding:9px 10px;cursor:pointer}',
+      '.ct-preset{position:relative;min-width:0;text-align:left;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);padding:9px 10px;cursor:pointer}',
       '.ct-preset:hover{border-color:var(--dsw-alias-border-l3)}',
       '.ct-preset.on{border-color:var(--dsw-alias-state-business-primary);box-shadow:0 0 0 1px var(--dsw-alias-state-business-primary)}',
-      '.ct-preset-name{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary)}',
+      '.ct-preset-name{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary);padding-right:22px}',
+      '.ct-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.ct-del{position:absolute;top:5px;right:5px;width:17px;height:17px;border-radius:50%;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}',
+      '.ct-del:hover{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary)}',
+      '.ct-saverow{display:flex;gap:7px}',
+      '.ct-savename{flex:1;min-width:0;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;padding:7px 9px}',
+      '.ct-savename:focus{outline:none;border-color:var(--dsw-alias-state-business-primary)}',
+      '.ct-savebtn{flex:none;font-size:12px;font-weight:600;border-radius:8px;padding:7px 16px;border:none;background:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-bg-base);cursor:pointer}',
+      '.ct-savebtn:hover{filter:brightness(1.1)}',
+      '.ct-cf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}',
+      '.ct-cf-card{width:300px;max-width:100%;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:16px;box-shadow:0 16px 44px rgba(0,0,0,.45)}',
+      '.ct-cf-title{font-size:14px;font-weight:600;color:var(--dsw-alias-label-primary);margin-bottom:6px}',
+      '.ct-cf-sub{font-size:12px;color:var(--dsw-alias-label-tertiary);line-height:1.6;margin-bottom:12px}',
+      '.ct-cf-btns{display:flex;justify-content:flex-end;gap:8px}',
+      '.ct-cf-ok{font-size:12px;font-weight:600;border-radius:8px;padding:6px 14px;border:none;background:var(--dsw-alias-state-error-primary);color:#fff;cursor:pointer}',
+      '.ct-cf-ok:hover{filter:brightness(1.1)}',
       '.ct-ck{color:var(--dsw-alias-state-business-primary);font-size:11px}',
       '.ct-strip{display:flex;gap:3px;margin-top:7px}',
       '.ct-strip i{height:16px;flex:1;border-radius:4px;border:1px solid var(--dsw-alias-border-l1)}',
@@ -146,6 +167,23 @@ window.__ModuleLoader__.load({
       for (const it of ITEMS) out[it.key] = { light: p[it.key].light, dark: p[it.key].dark };
       return out;
     }
+    function parseUserPresets(raw) {
+      if (!Array.isArray(raw)) return [];
+      const out = [];
+      for (const o of raw) {
+        if (!o || typeof o !== 'object') continue;
+        const colors = parseColors(JSON.stringify(o.colors || {}));
+        if (!colors) continue;
+        const name = String(o.name || '').trim().slice(0, 20);
+        out.push({
+          id: String(o.id || 'u' + out.length + '_' + Date.now().toString(36)),
+          name: name || '配色' + (out.length + 1),
+          alpha: (typeof o.alpha === 'number' && o.alpha >= 20 && o.alpha <= 100) ? o.alpha : 100,
+          colors,
+        });
+      }
+      return out;
+    }
     function parseColors(raw) {
       let o;
       try { o = JSON.parse(raw || '{}'); } catch (_e) { return null; }
@@ -178,7 +216,20 @@ window.__ModuleLoader__.load({
       const t = props.t;
       const state = React.useSyncExternalStore(props.subscribe, props.getState);
       const [pal, setPal] = React.useState('dark');
+      const [draft, setDraft] = React.useState('');
+      const [pendingDel, setPendingDel] = React.useState(null);
       const colors = state.colors;
+
+      /* 保存行：默认名随用户预设数量递增（配色1、配色2……） */
+      const suggested = t('colorWord') + (state.userPresets.length + 1);
+      React.useEffect(() => { setDraft(suggested); }, [suggested]);
+      const doSave = () => { props.savePreset(draft.trim() || suggested); };
+      React.useEffect(() => {
+        if (!pendingDel) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') setPendingDel(null); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [pendingDel]);
 
       const pv = {
         bg: hexToRgba(colors.bgBase[pal], state.alpha),
@@ -204,20 +255,41 @@ window.__ModuleLoader__.load({
       payload['/* strong,b */'] = { light: colors.bold.light, dark: colors.bold.dark };
       payload['/* tool row [data-tool] */'] = { light: colors.toolLabel.light, dark: colors.toolLabel.dark };
 
+      /* 预设视图 = 内置 7 套 + 用户保存的预设 */
+      const views = Object.keys(PRESETS).map((key) => ({
+        key, name: t(PRESETS[key].nameKey), user: false,
+        bg: { light: PRESETS[key].bgBase.light, dark: PRESETS[key].bgBase.dark },
+        heading: PRESETS[key].heading, link: PRESETS[key].link, bold: PRESETS[key].bold,
+      })).concat(state.userPresets.map((p) => ({
+        key: p.id, name: p.name, user: true,
+        bg: p.colors.bgBase, heading: p.colors.heading, link: p.colors.link, bold: p.colors.bold,
+      })));
+      const pending = pendingDel ? (views.find((v) => v.key === pendingDel) || null) : null;
+
       const presetRow = h('div', { className: 'ct-presets' },
-        Object.keys(PRESETS).map((key) => {
-          const p = PRESETS[key];
-          const on = state.preset === key;
-          return h('button', {
-            key, type: 'button', className: 'ct-preset' + (on ? ' on' : ''),
-            onClick: () => { props.applyPreset(key); },
+        views.map((v) => {
+          const on = state.preset === v.key;
+          return h('div', {
+            key: v.key, role: 'button', tabIndex: 0,
+            className: 'ct-preset' + (on ? ' on' : ''),
+            'aria-pressed': on,
+            onClick: () => { props.applyPreset(v.key); },
+            onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); props.applyPreset(v.key); } },
           },
-            h('span', { className: 'ct-preset-name' }, t(p.nameKey), on ? h('span', { className: 'ct-ck' }, '✓') : null),
+            h('span', { className: 'ct-preset-name' },
+              h('span', { className: 'ct-nm' }, v.name),
+              on ? h('span', { className: 'ct-ck' }, '✓') : null,
+              v.user ? h('button', {
+                type: 'button', className: 'ct-del', title: t('deletePreset'), 'aria-label': t('deletePreset'),
+                onClick: (e) => { e.stopPropagation(); setPendingDel(v.key); },
+                onKeyDown: (e) => { e.stopPropagation(); },
+              }, '×') : null,
+            ),
             h('span', { className: 'ct-strip' },
-              h('span', { className: 'ct-chip-half' }, h('i', { style: { background: p.bgBase.light } }), h('i', { style: { background: p.bgBase.dark } })),
-              h('i', { style: { background: p.heading.light } }),
-              h('i', { style: { background: p.link.light } }),
-              h('i', { style: { background: p.bold.light } }),
+              h('span', { className: 'ct-chip-half' }, h('i', { style: { background: v.bg.light } }), h('i', { style: { background: v.bg.dark } })),
+              h('i', { style: { background: v.heading.light } }),
+              h('i', { style: { background: v.link.light } }),
+              h('i', { style: { background: v.bold.light } }),
             ),
           );
         }),
@@ -261,6 +333,15 @@ window.__ModuleLoader__.load({
               h('input', { className: 'ct-range', type: 'range', min: 20, max: 100, value: state.alpha, onChange: (e) => { props.setAlpha(parseInt(e.target.value, 10)); } }),
               h('span', { className: 'ct-alpha-val' }, state.alpha + '%'),
             ),
+            h('div', { className: 'ct-saverow' },
+              h('input', {
+                className: 'ct-savename', type: 'text', value: draft, maxLength: 20,
+                'aria-label': t('presetName'), placeholder: suggested,
+                onChange: (e) => { setDraft(e.target.value); },
+                onKeyDown: (e) => { if (e.key === 'Enter') doSave(); },
+              }),
+              h('button', { type: 'button', className: 'ct-savebtn', onClick: doSave }, t('save')),
+            ),
           ),
           h('div', { className: 'ct-right' },
             h('div', { className: 'ct-pv-window' },
@@ -296,6 +377,20 @@ window.__ModuleLoader__.load({
           h('summary', null, t('payload')),
           h('pre', null, JSON.stringify(payload, null, 2)),
         ),
+
+        pending ? h('div', {
+          className: 'ct-cf-overlay',
+          onClick: (e) => { if (e.target === e.currentTarget) setPendingDel(null); },
+        },
+          h('div', { className: 'ct-cf-card', role: 'dialog', 'aria-modal': true, 'aria-label': t('deletePreset') },
+            h('div', { className: 'ct-cf-title' }, t('confirmPre') + pending.name + t('confirmPost')),
+            h('div', { className: 'ct-cf-sub' }, t('confirmSub')),
+            h('div', { className: 'ct-cf-btns' },
+              h('button', { type: 'button', className: 'ct-btn', onClick: () => { setPendingDel(null); } }, t('cancel')),
+              h('button', { type: 'button', className: 'ct-cf-ok', onClick: () => { props.deletePreset(pending.key); setPendingDel(null); } }, t('confirm')),
+            ),
+          ),
+        ) : null,
       );
     }
 
@@ -319,11 +414,12 @@ window.__ModuleLoader__.load({
                   colors,
                   alpha: (o && typeof o.alpha === 'number') ? o.alpha : 100,
                   preset: (o && typeof o.preset === 'string') ? o.preset : 'custom',
+                  userPresets: parseUserPresets(o && o.userPresets),
                 };
               }
             }
           } catch (_e) { /* fall through to defaults */ }
-          return { colors: presetColors(PRESETS.mine), alpha: 100, preset: 'mine' };
+          return { colors: presetColors(PRESETS.mine), alpha: 100, preset: 'mine', userPresets: [] };
         }
 
         let current = loadState();
@@ -331,7 +427,7 @@ window.__ModuleLoader__.load({
         function getState() { return current; }
         function subscribe(cb) { listeners.add(cb); return () => { listeners.delete(cb); }; }
         function persist() {
-          try { localStorage.setItem(LS_KEY, JSON.stringify({ colors: current.colors, alpha: current.alpha, preset: current.preset })); }
+          try { localStorage.setItem(LS_KEY, JSON.stringify({ colors: current.colors, alpha: current.alpha, preset: current.preset, userPresets: current.userPresets })); }
           catch (_e) { /* storage unavailable */ }
         }
 
@@ -377,15 +473,36 @@ window.__ModuleLoader__.load({
         function setColor(item, pal, hex) {
           const colors = cloneColors(current.colors);
           colors[item][pal] = normHex(hex);
-          commit({ colors, alpha: current.alpha, preset: 'custom' });
+          commit({ colors, alpha: current.alpha, preset: 'custom', userPresets: current.userPresets });
         }
-        function setAlpha(pct) { commit({ colors: current.colors, alpha: pct, preset: current.preset }); }
+        function setAlpha(pct) { commit({ colors: current.colors, alpha: pct, preset: current.preset, userPresets: current.userPresets }); }
+        function findPreset(key) {
+          if (PRESETS[key]) return { colors: presetColors(PRESETS[key]), alpha: PRESETS[key].alpha };
+          for (const p of current.userPresets) if (p.id === key) return { colors: p.colors, alpha: p.alpha };
+          return null;
+        }
         function applyPreset(key) {
-          const p = PRESETS[key];
+          const p = findPreset(key);
           if (!p) return;
-          commit({ colors: presetColors(p), alpha: p.alpha, preset: key });
+          commit({ colors: cloneColors(p.colors), alpha: p.alpha, preset: key, userPresets: current.userPresets });
         }
         function reset() { applyPreset('default'); }
+        function savePreset(name) {
+          const nm = String(name || '').trim().slice(0, 20);
+          if (!nm) return;
+          const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+          const userPresets = current.userPresets.concat([{ id, name: nm, alpha: current.alpha, colors: cloneColors(current.colors) }]);
+          commit({ colors: current.colors, alpha: current.alpha, preset: id, userPresets });
+        }
+        function deletePreset(id) {
+          const userPresets = current.userPresets.filter((p) => p.id !== id);
+          if (userPresets.length === current.userPresets.length) return;
+          commit({
+            colors: current.colors, alpha: current.alpha,
+            preset: current.preset === id ? 'custom' : current.preset,
+            userPresets,
+          });
+        }
 
         ctx.effect(() => () => {
           if (overrideDispose) { overrideDispose(); overrideDispose = null; }
@@ -395,7 +512,7 @@ window.__ModuleLoader__.load({
         applyToTheme(current);
 
         const face = () => ({
-          subscribe, getState, applyPreset, setColor, setAlpha, reset,
+          subscribe, getState, applyPreset, setColor, setAlpha, reset, savePreset, deletePreset,
         });
         ctx.slots.inject('settings.general.item', () => ctx.slots.register({
           name: 'settings.general.item', id: ENTRY, order: 12, locale: NS, inject: face,
