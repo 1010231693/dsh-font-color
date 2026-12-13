@@ -38,7 +38,6 @@ window.__ModuleLoader__.load({
 
     const EN = {
       title: 'Appearance · Custom colors',
-      desc: 'Pick a preset, then fine-tune individual colors. Each color keeps separate light and dark values; changes apply live.',
       presets: 'Preset schemes', presetHint: 'Click to apply a whole scheme; manual edits deselect it',
       light: 'Light', dark: 'Dark', reset: 'Reset', opacity: 'Background opacity',
       preview: 'Conversation preview (live)', payload: 'Current payload (written to ctx.theme.overrideTokens)',
@@ -54,7 +53,6 @@ window.__ModuleLoader__.load({
     };
     const ZH = {
       title: '外观 · 自定义颜色',
-      desc: '先选预设，再微调单项。每个颜色分别保存浅色、深色两套值；修改即时生效。',
       presets: '预设方案', presetHint: '点一下整套应用；手动改色后取消选中',
       light: '浅色', dark: '深色', reset: '恢复默认', opacity: '背景透明度',
       preview: '会话预览（实时）', payload: '当前 payload（写入 ctx.theme.overrideTokens）',
@@ -70,10 +68,10 @@ window.__ModuleLoader__.load({
     };
 
     const PANEL_CSS = [
-      '.ct-root{display:flex;flex-direction:column;gap:14px}',
+      /* margin-top 对齐 DSH 原生设置项与上方分割线的间距（实测原生 27px，原为 5px） */
+      '.ct-root{display:flex;flex-direction:column;gap:14px;margin-top:22px}',
       '.ct-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}',
-      '.ct-head h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--dsw-alias-label-primary)}',
-      '.ct-head p{margin:0;font-size:12px;color:var(--dsw-alias-label-tertiary);line-height:1.5;max-width:60ch}',
+      '.ct-head h3{margin:0;font-size:15px;font-weight:600;color:var(--dsw-alias-label-primary)}',
       '.ct-actions{display:flex;gap:8px;flex:none;align-items:center}',
       '.ct-btn{font-size:12px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;padding:5px 10px;color:var(--dsw-alias-label-secondary);background:transparent;cursor:pointer}',
       '.ct-btn:hover{background:var(--dsw-alias-interactive-bg-hover)}',
@@ -310,7 +308,6 @@ window.__ModuleLoader__.load({
         h('div', { className: 'ct-head' },
           h('div', null,
             h('h3', null, t('title')),
-            h('p', null, t('desc')),
           ),
           h('div', { className: 'ct-actions' },
             h('div', { className: 'ct-seg' },
